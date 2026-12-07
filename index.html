@@ -78,6 +78,12 @@ a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
 <select id="relevance"><option value="">全部相關性</option><option>相關</option><option>視作品而定</option></select>
 <select id="status"><option value="">全部分級狀態</option></select>
 </div>
+<div class="note" style="margin-top:10px">
+<strong>智慧商務相關性怎麼看？</strong><br>
+<strong>相關：</strong>依競賽主題初步判斷，與智慧商務領域有關。<br>
+<strong>視作品而定：</strong>競賽本身不一定直接相關，需看參賽作品的主題與內容。<br>
+<small>以上為 Excel 原始資料中的初步標示，並非正式系所認定標準。</small>
+</div>
 <div class="resultline"><span id="resultCount">載入資料中…</span><span>點選任一列查看詳細資料</span></div>
 <div class="tablewrap">
 <table>
@@ -90,7 +96,7 @@ a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
 <footer>資料來源：使用者提供之《高職競賽.xlsx》。本網站僅作資料瀏覽與整理，不另行增補競賽資料。</footer>
 </div>
 <dialog id="detail">
-<div class="modalhead"><div><div class="eyebrow">COMPETITION DETAILS</div><h2 id="dtitle" style="margin:4px 0 0"></h2></div><button class="close" id="close" aria-label="關閉">關閉</button></div>
+<div class="modalhead"><div><div class="eyebrow">COMPETITION DETAILS</div><h2 id="dtitle" style="margin:4px 0 0"></h2></div><button class="close" id="close" aria-label="關閉詳細資料" title="關閉">×</button></div>
 <div class="modalbody"><div class="detailgrid" id="detailgrid"></div></div>
 </dialog>
 <script>
