@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="高職競賽資料庫：依分級、競賽層級與智慧商務相關性搜尋及瀏覽競賽資料。">
+<title>高職競賽資料庫</title>
+<style>
+:root{--ink:#202124;--muted:#687078;--line:#e5e7eb;--soft:#f7f8fa;--blue:#315d9b;--bluebg:#edf3fb;--gold:#a66b12;--green:#23734f}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.65}
+.wrap{max-width:1120px;margin:auto;padding:34px 24px 64px}
+header{padding-bottom:22px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:700}
+h1{font-size:clamp(28px,4vw,38px);line-height:1.25;margin:8px 0 12px;letter-spacing:.01em}
+.intro{max-width:850px;color:#555d65;margin:0}
+h2{font-size:19px;margin:28px 0 12px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:22px 0}
+.stat{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#fff}
+.stat .n{font-size:26px;font-weight:750;line-height:1.2}.stat .t{font-size:13px;color:var(--muted);margin-top:5px}
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tier{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.tier strong{font-size:23px;display:block}.tier span{font-size:13px;color:var(--muted)}
+.t1 strong{color:#a66b12}.t2 strong{color:#315d9b}.t3 strong{color:#23734f}.t4 strong{color:#687078}
+.toolbar{margin:26px 0 14px;display:grid;grid-template-columns:2fr repeat(4,minmax(130px,1fr));gap:10px}
+input,select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #d8dce1;border-radius:8px;background:white;color:var(--ink);font:inherit}
+input:focus,select:focus{outline:2px solid #b9cdea;border-color:#7598c8}
+.resultline{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:14px;margin:10px 0}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:780px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-size:13px;color:#555d65;font-weight:650}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f8fafc}tbody tr:last-child td{border-bottom:0}
+.name{font-weight:650;color:#263b56}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:650;white-space:nowrap;background:#f0f1f3;color:#4b5563}
+.pill.T1{background:#fbf2df;color:#93600e}.pill.T2{background:#eaf1fb;color:#315d9b}.pill.T3{background:#e9f5ef;color:#23734f}.pill.T4{background:#eef0f2;color:#59616b}
+.note{background:#f8f9fb;border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:#59616b;font-size:13px;margin-top:22px}
+.empty{text-align:center;padding:40px;color:var(--muted)}
+footer{margin-top:28px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:12px}
+dialog{border:0;border-radius:14px;padding:0;width:min(720px,calc(100% - 28px));max-height:88vh;box-shadow:0 18px 60px #0003}
+dialog::backdrop{background:#17203377}.modalhead{padding:20px 24px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px}
+.modalbody{padding:18px 24px 24px;overflow:auto}.close{border:1px solid var(--line);border-radius:8px;background:white;padding:5px 11px;cursor:pointer;font:inherit;height:36px}
+.detailgrid{display:grid;grid-template-columns:140px 1fr;gap:12px 16px}.label{color:var(--muted);font-size:13px}.value{white-space:pre-wrap;overflow-wrap:anywhere}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.sources a{display:block;margin:4px 0}
+@media(max-width:850px){.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){.wrap{padding:24px 16px 48px}.tiers{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.toolbar{grid-template-columns:1fr}.toolbar input{grid-column:auto}.resultline{align-items:flex-start;flex-direction:column}.detailgrid{grid-template-columns:1fr;gap:4px}.label{margin-top:10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="eyebrow">COMPETITION DIRECTORY</div>
+<h1>高職競賽資料庫</h1>
+<p class="intro">整理高職相關競賽資訊，提供分級、競賽公告範圍、主辦單位與智慧商務相關性查詢。點選競賽名稱可查看完整資料與來源。</p>
+</header>
+<section aria-label="資料統計">
+<div class="stats">
+<div class="stat"><div class="n" id="total">—</div><div class="t">競賽總筆數</div></div>
+<div class="stat"><div class="n" id="national">—</div><div class="t">全國公告</div></div>
+<div class="stat"><div class="n" id="global">—</div><div class="t">全球公告</div></div>
+<div class="stat"><div class="n" id="related">—</div><div class="t">智慧商務相關</div></div>
+<div class="stat"><div class="n" id="pending">—</div><div class="t">公告範圍待核</div></div>
+</div>
+<h2>分級統計</h2>
+<div class="tiers">
+<div class="tier t1"><strong id="countT1">—</strong><span>T1</span></div>
+<div class="tier t2"><strong id="countT2">—</strong><span>T2</span></div>
+<div class="tier t3"><strong id="countT3">—</strong><span>T3</span></div>
+<div class="tier t4"><strong id="countT4">—</strong><span>T4</span></div>
+</div>
+</section>
+<section>
+<h2>競賽資料</h2>
+<div class="toolbar">
+<input id="q" type="search" placeholder="搜尋競賽名稱、主辦單位、年度或備註…" aria-label="搜尋">
+<select id="tier"><option value="">全部分級</option><option>T1</option><option>T2</option><option>T3</option><option>T4</option></select>
+<select id="scope"><option value="">全部公告範圍</option><option>全國</option><option>全球</option><option>待核</option></select>
+<select id="relevance"><option value="">全部相關性</option><option>相關</option><option>視作品而定</option></select>
+<select id="status"><option value="">全部分級狀態</option></select>
+</div>
+<div class="resultline"><span id="resultCount">載入資料中…</span><span>點選任一列查看詳細資料</span></div>
+<div class="tablewrap">
+<table>
+<thead><tr><th>分級</th><th>競賽名稱</th><th>公告範圍</th><th>年度</th><th>智慧商務相關性</th></tr></thead>
+<tbody id="rows"><tr><td colspan="5" class="empty">正在載入資料…</td></tr></tbody>
+</table>
+</div>
+<div class="note"><strong>資料使用提醒：</strong>本網站內容依據提供的《高職競賽.xlsx》整理呈現，保留原始分級、分級狀態及查證備註。資料中的「暫列」、「待核」及「視作品而定」均依原始檔案標示，不代表已完成正式認定。空白或未查得欄位不自行推定。</div>
+</section>
+<footer>資料來源：使用者提供之《高職競賽.xlsx》。本網站僅作資料瀏覽與整理，不另行增補競賽資料。</footer>
+</div>
+<dialog id="detail">
+<div class="modalhead"><div><div class="eyebrow">COMPETITION DETAILS</div><h2 id="dtitle" style="margin:4px 0 0"></h2></div><button class="close" id="close" aria-label="關閉">關閉</button></div>
+<div class="modalbody"><div class="detailgrid" id="detailgrid"></div></div>
+</dialog>
+<script>
+const F={
+rank:"排序",tier:"分級",status:"分級狀態",scope:"競賽層級（公告範圍）",name:"競賽名稱",year:"資料年度",
+host:"主辦單位（角色待核者另註）",cohost:"協辦單位",edition:"舉辦屆數（已查得）",urls:"來源網址",
+memo:"查證備註",relevance:"智慧商務相關性",relmemo:"相關性備註"
+};
+let data=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function count(field,value){return data.filter(x=>x[field]===value).length}
+function init(){
+$("total").textContent=data.length;
+$("national").textContent=count(F.scope,"全國");
+$("global").textContent=count(F.scope,"全球");
+$("pending").textContent=count(F.scope,"待核");
+$("related").textContent=count(F.relevance,"相關");
+["T1","T2","T3","T4"].forEach(t=>$("count"+t).textContent=count(F.tier,t));
+const statuses=[...new Set(data.map(x=>x[F.status]).filter(Boolean))];
+statuses.forEach(s=>{let o=document.createElement("option");o.value=s;o.textContent=s;$("status").append(o)});
+render();
+}
+function filtered(){
+const q=$("q").value.trim().toLowerCase(),t=$("tier").value,s=$("scope").value,r=$("relevance").value,st=$("status").value;
+return data.filter(x=>(!t||x[F.tier]===t)&&(!s||x[F.scope]===s)&&(!r||x[F.relevance]===r)&&(!st||x[F.status]===st)&&(!q||Object.values(x).join(" ").toLowerCase().includes(q)));
+}
+function render(){
+const list=filtered();
+$("resultCount").textContent=`顯示 ${list.length} / ${data.length} 筆競賽`;
+$("rows").innerHTML=list.length?list.map((x,i)=>`<tr data-i="${data.indexOf(x)}"><td><span class="pill ${esc(x[F.tier])}">${esc(x[F.tier])}</span></td><td><div class="name">${esc(x[F.name])}</div><div class="sub">${esc(x[F.host])}</div></td><td>${esc(x[F.scope])}</td><td>${esc(x[F.year])}</td><td>${esc(x[F.relevance])}</td></tr>`).join(""):`<tr><td colspan="5" class="empty">找不到符合條件的競賽</td></tr>`;
+}
+function openDetail(x){
+$("dtitle").textContent=x[F.name]||"競賽詳細資料";
+const fields=[F.rank,F.tier,F.status,F.scope,F.year,F.host,F.cohost,F.edition,F.relevance,F.memo,F.relmemo];
+const grid=$( "detailgrid");grid.innerHTML="";
+for(const key of fields){const l=document.createElement("div");l.className="label";l.textContent=key;const v=document.createElement("div");v.className="value";v.textContent=x[key]||"未提供";grid.append(l,v)}
+const l=document.createElement("div");l.className="label";l.textContent="來源網址";const v=document.createElement("div");v.className="value sources";
+const urls=(x[F.urls]||"").split(/\s*;\s*/).filter(Boolean);
+if(urls.length){urls.forEach((u,i)=>{try{const url=new URL(u);if(!["https:","http:"].includes(url.protocol))return;const a=document.createElement("a");a.href=url.href;a.target="_blank";a.rel="noopener noreferrer";a.textContent=`官方／資料來源 ${i+1} ↗`;v.append(a)}catch(e){}});if(!v.childNodes.length)v.textContent="未提供有效網址"}else v.textContent="未提供";
+grid.append(l,v);$("detail").showModal();
+}
+$("rows").addEventListener("click",e=>{const tr=e.target.closest("tr[data-i]");if(tr)openDetail(data[Number(tr.dataset.i)])});
+$("close").addEventListener("click",()=>$("detail").close());
+["q","tier","scope","relevance","status"].forEach(id=>$(id).addEventListener(id==="q"?"input":"change",render));
+fetch("data/competitions.json").then(r=>{if(!r.ok)throw Error("無法讀取資料檔");return r.json()}).then(d=>{data=d;init()}).catch(e=>{$("rows").innerHTML=`<tr><td colspan="5" class="empty">資料載入失敗：${esc(e.message)}。請確認 data/competitions.json 已一併上傳。</td></tr>`;$("resultCount").textContent="載入失敗"});
+</script>
+</body></html>
